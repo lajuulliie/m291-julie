@@ -156,7 +156,14 @@ formulaire.addEventListener("submit", function (e) {
 // État 1 — Chargement
 conteneur.innerHTML = "<p class='etat-chargement'>Chargement des livres en cours...</p>";
 
-fetch("../data.json") // chemin d'origine de ton projet : ne le change que s'il ne marche pas
+// Essaie d'abord ./data.json, puis ../data.json si le premier est introuvable
+fetch("./data.json")
+  .then(function (reponse) {
+    if (reponse.ok) {
+      return reponse;
+    }
+    return fetch("../data.json");
+  })
   .then(function (reponse) {
     if (!reponse.ok) {
       throw new Error("Erreur de chargement : " + reponse.status);
@@ -177,5 +184,5 @@ fetch("../data.json") // chemin d'origine de ton projet : ne le change que s'il 
   .catch(function (erreur) {
     // État 4 — Erreur
     console.error("Détail technique :", erreur);
-    conteneur.innerHTML = "<p class='etat-erreur'>⚠️ Impossible de charger les livres. Vérifiez votre connexion et la présence du fichier data.json, puis réessayez.</p>";
+    conteneur.innerHTML = "<p class='etat-erreur'>⚠️ Impossible de charger les livres. Vérifiez votre connexion et la présence du fichier data.json, puis réessayez.<br><small>Détail : " + erreur.message + "</small></p>";
   });
