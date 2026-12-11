@@ -15,9 +15,12 @@
       <h1 class="logo">Libri</h1>
       <p class="slogan">Votre bibliothèque de quartier</p>
     </div>
-    <div class="recherche" role="search">
-      <label for="recherche" class="visuellement-cache">Rechercher un livre par titre</label>
-      <input type="search" id="recherche" class="champ-recherche" placeholder="Rechercher un livre…" autocomplete="off">
+    <div class="actions-header">
+      <div class="recherche" role="search">
+        <label for="recherche" class="visuellement-cache">Rechercher un livre par titre</label>
+        <input type="search" id="recherche" class="champ-recherche" placeholder="Rechercher un livre…" autocomplete="off">
+      </div>
+      <button type="button" id="btn-ouvrir-formulaire" class="btn-reset btn-ajouter">+ Ajouter un livre</button>
     </div>
   </header>
 
@@ -51,41 +54,46 @@
     <section id="liste-cartes" class="cartes-grille" aria-labelledby="titre-liste" aria-live="polite">
       <!-- Les cartes seront injectées ici par app.js -->
     </section>
-
-    <section class="suggestion" aria-labelledby="titre-suggestion">
-      <h2 id="titre-suggestion">Suggérer un livre</h2>
-      <form id="form-suggestion" novalidate>
-        <div class="champ">
-          <label for="champ-titre">Titre</label>
-          <input id="champ-titre" name="titre" type="text" autocomplete="off">
-        </div>
-        <div class="champ">
-          <label for="champ-auteur">Auteur</label>
-          <input id="champ-auteur" name="auteur" type="text" autocomplete="off">
-        </div>
-        <div class="champ">
-          <label for="champ-genre">Genre</label>
-          <select id="champ-genre" name="genre">
-            <option value="">Choisir…</option>
-            <option value="roman">Roman</option>
-            <option value="essai">Essai</option>
-            <option value="fictif">Fictif</option>
-            <option value="roman policier">Roman policier</option>
-            <option value="psychologie">Psychologie</option>
-            <option value="philosophie">Philosophie</option>
-          </select>
-        </div>
-        <div class="champ">
-          <label for="champ-pages">Nombre de pages</label>
-          <input id="champ-pages" name="pages" type="number" inputmode="numeric">
-        </div>
-
-        <div id="erreurs" class="erreurs" role="alert" hidden></div>
-        <button type="submit" class="btn-reset">Ajouter le livre</button>
-        <p id="confirmation" class="confirmation" hidden>✅ Merci, le livre a été ajouté à la liste.</p>
-      </form>
-    </section>
   </main>
+
+  <!-- Fenêtre du formulaire : cachée tant qu'on n'a pas cliqué sur "+ Ajouter un livre" -->
+  <dialog id="dialogue-suggestion" class="dialogue" aria-labelledby="titre-suggestion">
+    <h2 id="titre-suggestion">Suggérer un livre</h2>
+    <form id="form-suggestion" novalidate>
+      <div class="champ">
+        <label for="champ-titre">Titre</label>
+        <input id="champ-titre" name="titre" type="text" autocomplete="off">
+      </div>
+      <div class="champ">
+        <label for="champ-auteur">Auteur</label>
+        <input id="champ-auteur" name="auteur" type="text" autocomplete="off">
+      </div>
+      <div class="champ">
+        <label for="champ-genre">Genre</label>
+        <select id="champ-genre" name="genre">
+          <option value="">Choisir…</option>
+          <option value="roman">Roman</option>
+          <option value="essai">Essai</option>
+          <option value="fictif">Fictif</option>
+          <option value="roman policier">Roman policier</option>
+          <option value="psychologie">Psychologie</option>
+          <option value="philosophie">Philosophie</option>
+        </select>
+      </div>
+      <div class="champ">
+        <label for="champ-pages">Nombre de pages</label>
+        <input id="champ-pages" name="pages" type="number" inputmode="numeric">
+      </div>
+
+      <div id="erreurs" class="erreurs" role="alert" hidden></div>
+
+      <div class="actions-formulaire">
+        <button type="submit" class="btn-reset">Ajouter le livre</button>
+        <button type="button" id="btn-fermer-formulaire" class="btn-secondaire">Fermer</button>
+      </div>
+      <p id="confirmation" class="confirmation" hidden>✅ Merci, le livre a été ajouté à la liste.</p>
+    </form>
+  </dialog>
 
   <footer class="footer-site">
     <p>&copy; 2026 — Libri · Projet ICT 291</p>

@@ -461,20 +461,6 @@ body {
 }
 
 /* ---------- Formulaire "Suggérer un livre" ---------- */
-.suggestion {
-  grid-column: 1 / -1;
-  margin: var(--space-5) var(--space-3) 0;
-  padding: var(--space-4);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.suggestion h2 {
-  margin-bottom: var(--space-3);
-  font-family: var(--font-title);
-}
 
 .champ {
   margin-bottom: var(--space-3);
@@ -517,4 +503,78 @@ body {
 .confirmation {
   margin-top: var(--space-3);
   color: var(--color-text);
+}
+
+/* ---------- Bouton "+ Ajouter un livre" dans l'en-tête ---------- */
+.actions-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.btn-ajouter {
+  width: 100%;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .actions-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .btn-ajouter {
+    width: auto;
+  }
+}
+
+/* ---------- Fenêtre du formulaire ---------- */
+.dialogue {
+  width: min(560px, calc(100% - 2 * var(--space-3)));
+  max-height: calc(100vh - 2 * var(--space-3));
+  margin: auto;
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.dialogue::backdrop {
+  background-color: rgba(62, 39, 27, 0.55);
+}
+
+.dialogue h2 {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-title);
+}
+
+.actions-formulaire {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.actions-formulaire .btn-reset {
+  margin-top: 0;
+}
+
+.btn-secondaire {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-field);
+  background-color: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondaire:hover {
+  background-color: var(--color-surface-alt);
 }

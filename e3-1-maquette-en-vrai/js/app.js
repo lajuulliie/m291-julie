@@ -186,3 +186,18 @@ fetch("./data.json")
     console.error("Détail technique :", erreur);
     conteneur.innerHTML = "<p class='etat-erreur'>⚠️ Impossible de charger les livres. Vérifiez votre connexion et la présence du fichier data.json, puis réessayez.<br><small>Détail : " + erreur.message + "</small></p>";
   });
+
+  // ---------- Fenêtre du formulaire (ouvrir / fermer) ----------
+const dialogue = document.getElementById("dialogue-suggestion");
+const btnOuvrir = document.getElementById("btn-ouvrir-formulaire");
+const btnFermer = document.getElementById("btn-fermer-formulaire");
+
+btnOuvrir.addEventListener("click", function () {
+  zoneErreurs.hidden = true;     // on repart d'un formulaire propre
+  confirmation.hidden = true;
+  dialogue.showModal();          // ouvre la fenêtre
+});
+
+btnFermer.addEventListener("click", function () {
+  dialogue.close();              // ferme la fenêtre (la touche Échap marche aussi)
+});
