@@ -6,6 +6,9 @@ const filtrePages = document.getElementById("filtre-pages");
 const formulaire = document.getElementById("form-suggestion");
 const zoneErreurs = document.getElementById("erreurs");
 const confirmation = document.getElementById("confirmation");
+const dialogue = document.getElementById("dialogue-suggestion");
+const btnOuvrir = document.getElementById("btn-ouvrir-formulaire");
+const btnFermer = document.getElementById("btn-fermer-formulaire");
 
 // La "pile en mémoire" : tous les livres, jamais modifiés par le filtre
 let tousLesLivres = [];
@@ -30,13 +33,21 @@ function echapper(texte) {
     .replace(/"/g, "&quot;");
 }
 
-// Anti-rebond (atelier s12-av1) : attend la fin de la frappe avant d'agir
+// Anti-rebond : attend la fin de la frappe avant d'agir
 function debounce(action, attenteMs) {
   let minuteur;
   return function () {
     clearTimeout(minuteur);
     minuteur = setTimeout(action, attenteMs);
   };
+}
+
+// Micro-interaction 3 : feedback "c'est pris en compte" (classe ajoutée 300 ms)
+function retourClic(bouton) {
+  bouton.classList.add("pris");
+  setTimeout(function () {
+    bouton.classList.remove("pris");
+  }, 300);
 }
 
 // ---------- Affichage ----------
@@ -63,7 +74,7 @@ function afficherLivres(liste) {
   }).join("");
 }
 
-// ---------- Filtres (atelier e3-4 + s12-av2) ----------
+// ---------- Filtres ----------
 // Vrai si le nombre de pages entre dans la tranche choisie
 function dansTranche(pages, tranche) {
   if (tranche === "moins-200") return pages < 200;
@@ -73,7 +84,14 @@ function dansTranche(pages, tranche) {
   return true; // "tous"
 }
 
+// Feedback : un filtre différent de "Tous" est mis en évidence
+function majFiltresActifs() {
+  filtreGenre.classList.toggle("actif", filtreGenre.value !== "tous");
+  filtrePages.classList.toggle("actif", filtrePages.value !== "tous");
+}
+
 function filtrer() {
+  majFiltresActifs();
   if (tousLesLivres.length === 0) return;
 
   const texte = champRecherche.value.trim().toLowerCase();
@@ -94,6 +112,7 @@ function reinitialiser() {
   champRecherche.value = "";
   filtreGenre.value = "tous";
   filtrePages.value = "tous";
+  majFiltresActifs();
   afficherLivres(tousLesLivres);
 }
 
@@ -107,6 +126,17 @@ conteneur.addEventListener("click", function (e) {
   if (e.target.id === "btn-reset") {
     reinitialiser();
   }
+});
+
+// ---------- Fenêtre du formulaire (ouvrir / fermer) ----------
+btnOuvrir.addEventListener("click", function () {
+  zoneErreurs.hidden = true;     // on repart d'un formulaire propre
+  confirmation.hidden = true;
+  dialogue.showModal();          // ouvre la fenêtre
+});
+
+btnFermer.addEventListener("click", function () {
+  dialogue.close();              // ferme la fenêtre (la touche Échap marche aussi)
 });
 
 // ---------- Formulaire "Suggérer un livre" ----------
@@ -150,6 +180,7 @@ formulaire.addEventListener("submit", function (e) {
   formulaire.reset();
   zoneErreurs.hidden = true;
   confirmation.hidden = false;
+  retourClic(formulaire.querySelector('button[type="submit"]')); // feedback clic
 });
 
 // ---------- Chargement des données (atelier e3-3) ----------
@@ -184,20 +215,5 @@ fetch("./data.json")
   .catch(function (erreur) {
     // État 4 — Erreur
     console.error("Détail technique :", erreur);
-    conteneur.innerHTML = "<p class='etat-erreur'>⚠️ Impossible de charger les livres. Vérifiez votre connexion et la présence du fichier data.json, puis réessayez.<br><small>Détail : " + erreur.message + "</small></p>";
+    conteneur.innerHTML = "<p class='etat-erreur'>⚠️ Impossible de charger les livres. Vérifiez votre connexion et la présence du fichier data.json, puis réessayez.</p>";
   });
-
-  // ---------- Fenêtre du formulaire (ouvrir / fermer) ----------
-const dialogue = document.getElementById("dialogue-suggestion");
-const btnOuvrir = document.getElementById("btn-ouvrir-formulaire");
-const btnFermer = document.getElementById("btn-fermer-formulaire");
-
-btnOuvrir.addEventListener("click", function () {
-  zoneErreurs.hidden = true;     // on repart d'un formulaire propre
-  confirmation.hidden = true;
-  dialogue.showModal();          // ouvre la fenêtre
-});
-
-btnFermer.addEventListener("click", function () {
-  dialogue.close();              // ferme la fenêtre (la touche Échap marche aussi)
-});

@@ -430,16 +430,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 
-  .carte:hover {
-    transform: none;
-  }
-}
 
 
 /* ---------- Bouton (réinitialiser / ajouter) ---------- */
@@ -577,4 +568,77 @@ body {
 
 .btn-secondaire:hover {
   background-color: var(--color-surface-alt);
+}
+
+/* ==========================================================
+   Micro-interactions (e3-5)
+   ========================================================== */
+
+/* 1. Hover : "je suis cliquable" (0,2 s) */
+.btn-reset,
+.btn-secondaire {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-reset:hover,
+.btn-secondaire:hover {
+  transform: translateY(-1px);
+}
+
+.carte:hover {
+  transform: translateY(-4px);
+}
+
+/* 2. Fondu des cartes : la liste n'apparaît pas d'un coup */
+@keyframes fondu {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.carte {
+  animation: fondu 0.3s ease;
+}
+
+/* 3. Feedback : "c'est pris en compte" */
+.btn-reset.pris {
+  transform: scale(0.96);
+}
+
+/* Filtre actif : gras + contour (pas seulement la couleur) */
+.filtre-groupe select {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filtre-groupe select.actif {
+  background-color: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+  font-weight: 700;
+}
+
+/* Bonus : skeleton pendant le chargement */
+@keyframes pulse {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+.squelette {
+  min-height: 12rem;
+  aspect-ratio: 3 / 4;
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-card);
+  animation: pulse 0.8s ease alternate infinite;
+}
+
+/* Accessibilité (obligatoire) : aucun mouvement si l'utilisateur l'a demandé */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .carte:hover,
+  .btn-reset:hover,
+  .btn-secondaire:hover {
+    transform: none;
+  }
 }
