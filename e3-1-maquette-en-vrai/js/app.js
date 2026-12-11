@@ -1,19 +1,162 @@
+// ---------- Éléments de la page ----------
 const conteneur = document.getElementById("liste-cartes");
+const champRecherche = document.getElementById("recherche");
+const filtreGenre = document.getElementById("filtre-genre");
+const filtrePages = document.getElementById("filtre-pages");
+const formulaire = document.getElementById("form-suggestion");
+const zoneErreurs = document.getElementById("erreurs");
+const confirmation = document.getElementById("confirmation");
 
-// Les genres sont en minuscules dans data.json : on met la première lettre en majuscule pour l'affichage
+// La "pile en mémoire" : tous les livres, jamais modifiés par le filtre
+let tousLesLivres = [];
+
+// ---------- Petites fonctions utiles ----------
+// Première lettre en majuscule pour l'affichage du genre
 function majuscule(texte) {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
-// "roman policier" devient "roman-policier" : sert de classe CSS pour la couleur de la couverture
+// "roman policier" devient "genre-roman-policier" (classe CSS de la couverture)
 function classeGenre(genre) {
   return "genre-" + genre.replace(/\s+/g, "-");
 }
 
+// Empêche qu'un texte tapé dans le formulaire soit lu comme du HTML
+function echapper(texte) {
+  return String(texte)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Anti-rebond (atelier s12-av1) : attend la fin de la frappe avant d'agir
+function debounce(action, attenteMs) {
+  let minuteur;
+  return function () {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(action, attenteMs);
+  };
+}
+
+// ---------- Affichage ----------
+function afficherLivres(liste) {
+  // Aucun résultat : message + bouton pour réinitialiser
+  if (liste.length === 0) {
+    conteneur.innerHTML = `
+      <div class="etat-vide">
+        <p>Aucun livre ne correspond à votre recherche.</p>
+        <button type="button" id="btn-reset" class="btn-reset">Réinitialiser les filtres</button>
+      </div>`;
+    return;
+  }
+
+  conteneur.innerHTML = liste.map(function (livre) {
+    return `
+      <article class="carte ${classeGenre(livre.genre)}">
+        <p class="genre">${majuscule(echapper(livre.genre))}</p>
+        <div class="couverture" aria-hidden="true"><span class="couv-titre">${echapper(livre.titre)}</span><span class="couv-auteur">${echapper(livre.auteur)}</span></div>
+        <h3><a href="#" class="carte-lien">${echapper(livre.titre)}</a></h3>
+        <p class="auteur">${echapper(livre.auteur)}</p>
+        <p class="pages">${livre.pages} pages</p>
+      </article>`;
+  }).join("");
+}
+
+// ---------- Filtres (atelier e3-4 + s12-av2) ----------
+// Vrai si le nombre de pages entre dans la tranche choisie
+function dansTranche(pages, tranche) {
+  if (tranche === "moins-200") return pages < 200;
+  if (tranche === "200-299") return pages >= 200 && pages <= 299;
+  if (tranche === "300-399") return pages >= 300 && pages <= 399;
+  if (tranche === "400-plus") return pages >= 400;
+  return true; // "tous"
+}
+
+function filtrer() {
+  if (tousLesLivres.length === 0) return;
+
+  const texte = champRecherche.value.trim().toLowerCase();
+  const genre = filtreGenre.value;
+  const tranche = filtrePages.value;
+
+  const resultat = tousLesLivres.filter(function (livre) {
+    const okTitre = livre.titre.toLowerCase().includes(texte);
+    const okGenre = genre === "tous" || livre.genre === genre;
+    const okPages = dansTranche(livre.pages, tranche);
+    return okTitre && okGenre && okPages;
+  });
+
+  afficherLivres(resultat);
+}
+
+function reinitialiser() {
+  champRecherche.value = "";
+  filtreGenre.value = "tous";
+  filtrePages.value = "tous";
+  afficherLivres(tousLesLivres);
+}
+
+// ---------- Les "sonnettes" (événements) ----------
+champRecherche.addEventListener("input", debounce(filtrer, 300));
+filtreGenre.addEventListener("change", filtrer);
+filtrePages.addEventListener("change", filtrer);
+
+// Le bouton "Réinitialiser" est créé par le JS : on écoute le conteneur
+conteneur.addEventListener("click", function (e) {
+  if (e.target.id === "btn-reset") {
+    reinitialiser();
+  }
+});
+
+// ---------- Formulaire "Suggérer un livre" ----------
+formulaire.addEventListener("submit", function (e) {
+  e.preventDefault(); // ne recharge pas la page
+
+  const data = new FormData(formulaire);
+  const titre = data.get("titre").trim();
+  const auteur = data.get("auteur").trim();
+  const genre = data.get("genre");
+  const pages = Number(data.get("pages"));
+
+  const erreurs = [];
+  if (titre.length < 2) {
+    erreurs.push("Le titre doit faire au moins 2 caractères.");
+  }
+  if (auteur.length < 2) {
+    erreurs.push("L'auteur doit faire au moins 2 caractères.");
+  }
+  if (genre === "") {
+    erreurs.push("Choisissez un genre.");
+  }
+  if (!Number.isInteger(pages) || pages < 10 || pages > 2000) {
+    erreurs.push("Le nombre de pages doit être un nombre entier entre 10 et 2000.");
+  }
+
+  if (erreurs.length > 0) {
+    zoneErreurs.innerHTML =
+      "<p><strong>Erreur</strong></p><ul>" +
+      erreurs.map(function (message) { return "<li>" + message + "</li>"; }).join("") +
+      "</ul>";
+    zoneErreurs.hidden = false;
+    confirmation.hidden = true;
+    return;
+  }
+
+  // Ajout en mémoire (disparaît au rechargement de la page)
+  tousLesLivres.unshift({ titre: titre, auteur: auteur, genre: genre, pages: pages });
+  reinitialiser();
+
+  formulaire.reset();
+  zoneErreurs.hidden = true;
+  confirmation.hidden = false;
+});
+
+// ---------- Chargement des données (atelier e3-3) ----------
 // État 1 — Chargement
 conteneur.innerHTML = "<p class='etat-chargement'>Chargement des livres en cours...</p>";
 
-fetch("../data.json")
+fetch("../data.json") // chemin d'origine de ton projet : ne le change que s'il ne marche pas
   .then(function (reponse) {
     if (!reponse.ok) {
       throw new Error("Erreur de chargement : " + reponse.status);
@@ -28,17 +171,8 @@ fetch("../data.json")
     }
 
     // État 2 — Succès
-    conteneur.innerHTML = donnees.map(function (livre) {
-      return `
-        <article class="carte ${classeGenre(livre.genre)}">
-          <p class="genre">${majuscule(livre.genre)}</p>
-          <div class="couverture" aria-hidden="true"><span class="couv-titre">${livre.titre}</span><span class="couv-auteur">${livre.auteur}</span></div>
-          <h3><a href="#" class="carte-lien">${livre.titre}</a></h3>
-          <p class="auteur">${livre.auteur}</p>
-          <p class="pages">${livre.pages} pages</p>
-        </article>
-      `;
-    }).join("");
+    tousLesLivres = donnees;
+    afficherLivres(tousLesLivres);
   })
   .catch(function (erreur) {
     // État 4 — Erreur

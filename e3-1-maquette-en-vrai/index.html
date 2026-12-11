@@ -15,7 +15,6 @@
       <h1 class="logo">Libri</h1>
       <p class="slogan">Votre bibliothèque de quartier</p>
     </div>
-    <!-- Recherche : mise en page seulement. Le JavaScript viendra plus tard. -->
     <div class="recherche" role="search">
       <label for="recherche" class="visuellement-cache">Rechercher un livre par titre</label>
       <input type="search" id="recherche" class="champ-recherche" placeholder="Rechercher un livre…" autocomplete="off">
@@ -23,28 +22,27 @@
   </header>
 
   <main class="contenu-principal">
-    <!-- Filtres toujours visibles (besoin du persona). Mise en page seulement pour l'instant. -->
     <aside class="filtres" aria-label="Filtres">
       <div class="filtre-groupe">
         <label for="filtre-genre">Genres</label>
         <select id="filtre-genre">
-          <option>Tous</option>
-          <option>Roman</option>
-          <option>Essai</option>
-          <option>Fictif</option>
-          <option>Roman policier</option>
-          <option>Psychologie</option>
-          <option>Philosophie</option>
+          <option value="tous">Tous</option>
+          <option value="roman">Roman</option>
+          <option value="essai">Essai</option>
+          <option value="fictif">Fictif</option>
+          <option value="roman policier">Roman policier</option>
+          <option value="psychologie">Psychologie</option>
+          <option value="philosophie">Philosophie</option>
         </select>
       </div>
       <div class="filtre-groupe">
         <label for="filtre-pages">Nombre de pages</label>
         <select id="filtre-pages">
-          <option>Tous</option>
-          <option>Moins de 200 pages</option>
-          <option>200 à 299 pages</option>
-          <option>300 à 399 pages</option>
-          <option>400 pages et plus</option>
+          <option value="tous">Tous</option>
+          <option value="moins-200">Moins de 200 pages</option>
+          <option value="200-299">200 à 299 pages</option>
+          <option value="300-399">300 à 399 pages</option>
+          <option value="400-plus">400 pages et plus</option>
         </select>
       </div>
     </aside>
@@ -52,6 +50,40 @@
     <h2 id="titre-liste" class="visuellement-cache">Catalogue des livres</h2>
     <section id="liste-cartes" class="cartes-grille" aria-labelledby="titre-liste" aria-live="polite">
       <!-- Les cartes seront injectées ici par app.js -->
+    </section>
+
+    <section class="suggestion" aria-labelledby="titre-suggestion">
+      <h2 id="titre-suggestion">Suggérer un livre</h2>
+      <form id="form-suggestion" novalidate>
+        <div class="champ">
+          <label for="champ-titre">Titre</label>
+          <input id="champ-titre" name="titre" type="text" autocomplete="off">
+        </div>
+        <div class="champ">
+          <label for="champ-auteur">Auteur</label>
+          <input id="champ-auteur" name="auteur" type="text" autocomplete="off">
+        </div>
+        <div class="champ">
+          <label for="champ-genre">Genre</label>
+          <select id="champ-genre" name="genre">
+            <option value="">Choisir…</option>
+            <option value="roman">Roman</option>
+            <option value="essai">Essai</option>
+            <option value="fictif">Fictif</option>
+            <option value="roman policier">Roman policier</option>
+            <option value="psychologie">Psychologie</option>
+            <option value="philosophie">Philosophie</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="champ-pages">Nombre de pages</label>
+          <input id="champ-pages" name="pages" type="number" inputmode="numeric">
+        </div>
+
+        <div id="erreurs" class="erreurs" role="alert" hidden></div>
+        <button type="submit" class="btn-reset">Ajouter le livre</button>
+        <p id="confirmation" class="confirmation" hidden>✅ Merci, le livre a été ajouté à la liste.</p>
+      </form>
     </section>
   </main>
 
